@@ -1,19 +1,5 @@
 [
   {
-    "id": "prod-1797085997632",
-    "category": "Cookies",
-    "title": "kidys- Honey Almond cookies",
-    "pack": "250g Pack",
-    "price": 110,
-    "dietary": "100% Veg / Eggless",
-    "status": "In Stock",
-    "desc": "taste good",
-    "photoData": "https://res.cloudinary.com/ry1lrhqp/image/upload/v1797085906/rvza1b2nkh5rlzluay65.jpg",
-    "bgHex": "#F3DFC1",
-    "accentHex": "#C44B2B",
-    "artType": "custom"
-  },
-  {
     "id": "cookie-2",
     "category": "Cookies",
     "title": "Roasted Almond & Choco-Chip Cookies",
