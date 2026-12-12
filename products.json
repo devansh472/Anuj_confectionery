@@ -1,5 +1,19 @@
 [
   {
+    "id": "prod-1797087028998",
+    "category": "Cookies",
+    "title": "kidys- Honey Almond cookies",
+    "pack": "250g Pack",
+    "price": 110,
+    "dietary": "100% Veg / Eggless",
+    "status": "In Stock",
+    "desc": "Kidys Honey Almond Cookies are crunchy, eggless biscuits crafted with sweet honey and roasted almonds for delicious everyday tea-time snacking.",
+    "photoData": "https://res.cloudinary.com/ry1lrhqp/image/upload/v1797086934/wrkthmfiqjcrnswqf1pp.jpg",
+    "bgHex": "#F3DFC1",
+    "accentHex": "#C44B2B",
+    "artType": "custom"
+  },
+  {
     "id": "cookie-2",
     "category": "Cookies",
     "title": "Roasted Almond & Choco-Chip Cookies",
