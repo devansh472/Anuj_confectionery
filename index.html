@@ -866,6 +866,30 @@
         </div>
       </div>
 
+      <!-- Live Cloud Store Sync Bar (GitHub + Cloudinary) -->
+      <div class="bg-white p-5 rounded-3xl shadow-card border border-espresso/12 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Live Store Sync (GitHub + Cloudinary)</span>
+            <span id="cloudSyncStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">
+              Setup Required
+            </span>
+          </div>
+          <p class="text-xs text-espressoLight">
+            Paste your GitHub Token once on this device so every product &amp; photo you publish updates live for all customers.
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+          <input type="password" id="githubPatInput" placeholder="Paste GitHub Token (github_pat_...)" class="px-3.5 py-2.5 rounded-xl bg-cream border border-espresso/15 text-xs text-espresso sm:w-64 focus:outline-none focus:border-terracotta" />
+          <button type="button" onclick="saveGithubTokenFromUI()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all">
+            Save Token
+          </button>
+          <button type="button" onclick="syncProductsToGitHub()" class="px-4 py-2.5 rounded-xl bg-creamDark hover:bg-espresso hover:text-cream border border-espresso/15 text-espresso text-xs font-bold transition-all">
+            Sync Live Now
+          </button>
+        </div>
+      </div>
+
       <!-- Two Main Portal Navigation Tabs -->
       <div class="flex flex-wrap items-center gap-3 bg-white p-2.5 rounded-2xl shadow-2xs border border-espresso/12">
         <button type="button" id="ownerTabProductsBtn" onclick="switchOwnerTab('products')" class="flex-1 sm:flex-none px-5 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 bg-terracotta text-white shadow-2xs">
@@ -953,7 +977,7 @@
                     </svg>
                   </div>
                   <p class="text-xs font-bold text-espresso">Click to upload or drag a product photo here</p>
-                  <p class="text-[11px] text-espressoLight">JPG, PNG, or WebP • Auto-optimized for fast loading</p>
+                  <p class="text-[11px] text-espressoLight">JPG, PNG, or WebP • Auto-optimized &amp; saved to cloud</p>
                 </div>
               </div>
 
@@ -1558,7 +1582,7 @@
   <!-- ===================================================================== -->
   <script>
     /* -----------------------------------------------------------------------
-       1. CUSTOM CAKE STUDIO OPTIONS & STARTER IN-STORE PRODUCT CATALOG
+1. CUSTOM CAKE STUDIO OPTIONS & STARTER IN-STORE PRODUCT CATALOG
     ----------------------------------------------------------------------- */
     const DEFAULT_CAKE_WEIGHTS = [
       { id: '1lb', label: '1 Pound', serves: 'Serves 4–6', egglessPrice: 550, eggPrice: 480, isTiered: false },
@@ -2023,7 +2047,7 @@
     ];
 
     /* -----------------------------------------------------------------------
-       2. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+2. STATE MANAGEMENT & CLOUDINARY + GITHUB PERSISTENCE
     ----------------------------------------------------------------------- */
     // =========================================================================
     // PUBLISH CONFIGURATION: Shop Gmail configured for automatic order receipts
@@ -2078,12 +2102,129 @@
       return JSON.parse(JSON.stringify(STARTER_PRODUCTS));
     }
 
+    const CLOUD_SYNC = {
+      cloudName: 'ry1lrhqp',
+      uploadPreset: 'confectionery_unsigned',
+      owner: 'devansh472',
+      repo: 'Anuj_confectionery',
+      branch: 'main',
+      filePath: 'products.json',
+      tokenKey: 'anuj_confectionery_github_pat_v1'
+    };
+
+    function getSavedGithubToken() {
+      try { return (localStorage.getItem(CLOUD_SYNC.tokenKey) || '').trim(); } catch (e) { return ''; }
+    }
+
+    function updateCloudSyncBadge() {
+      const badge = document.getElementById('cloudSyncStatusBadge');
+      const input = document.getElementById('githubPatInput');
+      const token = getSavedGithubToken();
+      if (input && token && !input.value) input.value = token;
+      if (!badge) return;
+      if (token) {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+        badge.textContent = 'Connected to Live Store';
+      } else {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900';
+        badge.textContent = 'Paste GitHub Token to Sync Live';
+      }
+    }
+
+    function saveGithubTokenFromUI() {
+      const val = (document.getElementById('githubPatInput')?.value || '').trim();
+      if (!val) { showToast('Please paste your GitHub Token first.'); return; }
+      try { localStorage.setItem(CLOUD_SYNC.tokenKey, val); } catch (e) {}
+      updateCloudSyncBadge();
+      showToast('Token saved! Publishing products will now update your live website.');
+    }
+
+    async function uploadPhotoToCloudinary(file, fallbackDataUrl) {
+      try {
+        showToast('Uploading photo to Cloudinary...');
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('upload_preset', CLOUD_SYNC.uploadPreset);
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_SYNC.cloudName}/image/upload`, {
+          method: 'POST',
+          body: fd
+        });
+        if (!res.ok) throw new Error('Upload failed');
+        const data = await res.json();
+        showToast('Photo uploaded to cloud!');
+        return data.secure_url;
+      } catch (err) {
+        showToast('Cloud upload failed, using compressed image.');
+        return fallbackDataUrl;
+      }
+    }
+
+    async function syncProductsToGitHub() {
+      const token = getSavedGithubToken();
+      if (!token) return;
+      const badge = document.getElementById('cloudSyncStatusBadge');
+      if (badge) { badge.textContent = 'Syncing Live...'; }
+      const apiUrl = `https://api.github.com/repos/${CLOUD_SYNC.owner}/${CLOUD_SYNC.repo}/contents/${CLOUD_SYNC.filePath}`;
+      const headers = {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+      try {
+        let sha = null;
+        const getRes = await fetch(`${apiUrl}?ref=${CLOUD_SYNC.branch}`, { headers });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        }
+        const jsonStr = JSON.stringify(storeProducts, null, 2);
+        const bytes = new TextEncoder().encode(jsonStr);
+        let bin = '';
+        for (let i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
+        const body = {
+          message: `Update store products (${storeProducts.length} items)`,
+          content: btoa(bin),
+          branch: CLOUD_SYNC.branch
+        };
+        if (sha) body.sha = sha;
+        const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
+        if (!putRes.ok) throw new Error('Check GitHub token permissions');
+        if (badge) {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+          badge.textContent = 'Synced Live ✓';
+        }
+        showToast('Published live! Customers will see updates in ~1 minute.');
+      } catch (err) {
+        if (badge) {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800';
+          badge.textContent = 'Sync Failed - Check Token';
+        }
+        showToast('GitHub sync failed: ' + err.message);
+      }
+    }
+
+    async function fetchLiveProductsFromRepo() {
+      try {
+        const res = await fetch(`./${CLOUD_SYNC.filePath}?v=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          storeProducts = data;
+          localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(storeProducts));
+          renderCatalogTabs();
+          renderCatalogProducts();
+          renderOwnerProductsList();
+        }
+      } catch (e) {}
+    }
+
     function saveStoreProductsToStorage() {
       try {
         localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(storeProducts));
       } catch (e) {
-        showToast('Storage limit reached. Try using smaller product photos.');
+        showToast('Local storage full, syncing to cloud...');
       }
+      syncProductsToGitHub();
     }
 
     function loadCakePricing() {
@@ -2205,7 +2346,7 @@
     }
 
     /* -----------------------------------------------------------------------
-       3. OWNER PORTAL AUTHENTICATION, TABS & NOTIFICATION SETTINGS
+3. OWNER PORTAL AUTHENTICATION, TABS & NOTIFICATION SETTINGS
     ----------------------------------------------------------------------- */
     function switchMainView(view) {
       const customerView = document.getElementById('customerStorefrontView');
@@ -2220,6 +2361,7 @@
         if (customerView) customerView.classList.add('hidden');
         if (navStrip) navStrip.classList.add('hidden');
         if (ownerView) ownerView.classList.remove('hidden');
+        updateCloudSyncBadge();
         switchOwnerTab(activeOwnerTab || 'products');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
@@ -2441,6 +2583,7 @@
       }
       document.body.removeChild(tempArea);
     }
+
     async function dispatchOrderEmails(order) {
       const statusTextEl = document.getElementById('emailDispatchStatusText');
       const ownerEmail = (ownerSettings.ownerEmail || BAKERY_LIVE_CONFIG.ownerGmail || '').trim();
@@ -2526,7 +2669,7 @@
     }
 
     /* -----------------------------------------------------------------------
-       4. CUSTOM CAKE STUDIO CONFIGURATOR, LIVE SVG PREVIEW & REFERENCE PHOTO
+4. CUSTOM CAKE STUDIO CONFIGURATOR, LIVE SVG PREVIEW & REFERENCE PHOTO
     ----------------------------------------------------------------------- */
     function initCakeStudio() {
       renderCakeStudioOptions();
@@ -2982,7 +3125,7 @@
     }
 
     /* -----------------------------------------------------------------------
-       5. SLIDE-OVER CUSTOM CAKE CART, CHECKOUT & RECEIPT MODAL
+5. SLIDE-OVER CUSTOM CAKE CART, CHECKOUT & RECEIPT MODAL
     ----------------------------------------------------------------------- */
     function saveCakeCartToStorage() {
       try {
@@ -3298,7 +3441,7 @@
     }
 
     /* -----------------------------------------------------------------------
-       6. OWNER CUSTOM CAKE PRICING EDITOR & CATALOG NAVIGATION HELPERS
+6. OWNER CUSTOM CAKE PRICING EDITOR & CATALOG NAVIGATION HELPERS
     ----------------------------------------------------------------------- */
     function renderOwnerPricingEditor() {
       const egglessWGrid = document.getElementById('pricingEgglessWeightsGrid');
@@ -3736,7 +3879,7 @@
     }
 
     /* -----------------------------------------------------------------------
-       7. OWNER PRODUCT PHOTO UPLOADER, COMPRESSION & ORDER DASHBOARD
+7. OWNER PRODUCT PHOTO UPLOADER, COMPRESSION & ORDER DASHBOARD
     ----------------------------------------------------------------------- */
     function compressImageFile(file, maxWidth, quality, callback) {
       const reader = new FileReader();
@@ -3790,12 +3933,13 @@
         dropZone.classList.remove('border-terracotta', 'bg-terracotta/5');
         const file = e.dataTransfer?.files?.[0];
         if (file && file.type.startsWith('image/')) {
-          compressImageFile(file, 640, 0.8, (dataUrl) => {
-            currentFormPhotoData = dataUrl;
-            const urlInput = document.getElementById('productPhotoUrlInput');
-            if (urlInput) urlInput.value = '';
+          compressImageFile(file, 800, 0.85, async (dataUrl) => {
             updateOwnerFormPhotoPreview(dataUrl);
-            showToast('Product photo uploaded & optimized!');
+            const cloudUrl = await uploadPhotoToCloudinary(file, dataUrl);
+            currentFormPhotoData = cloudUrl;
+            const urlInput = document.getElementById('productPhotoUrlInput');
+            if (urlInput) urlInput.value = cloudUrl.startsWith('http') ? cloudUrl : '';
+            updateOwnerFormPhotoPreview(cloudUrl);
           });
         }
       });
@@ -3804,12 +3948,13 @@
     function handleProductPhotoUpload(event) {
       const file = event.target?.files?.[0];
       if (!file) return;
-      compressImageFile(file, 640, 0.8, (dataUrl) => {
-        currentFormPhotoData = dataUrl;
-        const urlInput = document.getElementById('productPhotoUrlInput');
-        if (urlInput) urlInput.value = '';
+      compressImageFile(file, 800, 0.85, async (dataUrl) => {
         updateOwnerFormPhotoPreview(dataUrl);
-        showToast('Product photo uploaded & optimized!');
+        const cloudUrl = await uploadPhotoToCloudinary(file, dataUrl);
+        currentFormPhotoData = cloudUrl;
+        const urlInput = document.getElementById('productPhotoUrlInput');
+        if (urlInput) urlInput.value = cloudUrl.startsWith('http') ? cloudUrl : '';
+        updateOwnerFormPhotoPreview(cloudUrl);
       });
     }
 
@@ -4160,7 +4305,10 @@
               </div>
               <p class="text-xs text-espressoLight mt-0.5">${escapeHtml(order.customerName)} • ${escapeHtml(order.customerPhone)}</p>
               <p class="text-[11px] text-espressoLight">${escapeHtml(order.orderType)} • ${escapeHtml(order.date)} (${escapeHtml(order.timeSlot)})</p>
-              <p class="text-[11px] text-espressoLight mt-0.5">${escapeHtml(order.address || '')}</p>
+              <div class="flex flex-wrap items-center gap-2 mt-2">
+                ${custWaHref ? `<a href="${custWaHref}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 text-[11px] font-bold transition-all">WhatsApp Customer</a>` : ''}
+                ${custMailHref ? `<a href="${custMailHref}" class="px-2.5 py-1 rounded-lg bg-cream hover:bg-espresso text-espresso hover:text-cream border border-espresso/15 text-[11px] font-bold transition-all">Email Customer</a>` : ''}
+              </div>
             </div>
             <span class="font-serif text-xl font-bold text-terracotta">₹${order.grandTotal}</span>
           </div>
@@ -4168,20 +4316,25 @@
           <div class="space-y-3">
             ${order.items.map((it, itemIdx) => `
               <div class="p-3.5 rounded-2xl bg-cream border border-espresso/10 text-xs space-y-1">
-                <p class="font-bold text-espresso">${escapeHtml(it.weightLabel)} • ${escapeHtml(it.flavorName)} (${escapeHtml(it.dietary)}) × ${it.qty}</p>
-                <p class="text-espressoLight"><strong class="text-espresso">Filling:</strong> ${escapeHtml(it.fillingName)}</p>
-                <p class="text-espressoLight"><strong class="text-espresso">Frosting:</strong> ${escapeHtml(it.frostingName)}</p>
-                <p class="text-espressoLight"><strong class="text-espresso">Toppings:</strong> ${escapeHtml(it.toppingsList.length ? it.toppingsList.join(', ') : 'None')}</p>
+                <div class="flex justify-between font-bold text-espresso">
+                  <span>${escapeHtml(it.weightLabel)} ${escapeHtml(it.flavorName)} (${escapeHtml(it.dietary)}) × ${it.qty}</span>
+                  <span>₹${it.unitPrice * it.qty}</span>
+                </div>
+                <p class="text-espressoLight">Filling: ${escapeHtml(it.fillingName)} • Frosting: ${escapeHtml(it.frostingName)}</p>
+                <p class="text-espressoLight">Toppings: ${escapeHtml(it.toppingsList.length ? it.toppingsList.join(', ') : 'None')}</p>
                 <p class="text-terracotta font-semibold">Inscription: "${escapeHtml(it.message)}"</p>
-                ${it.notes ? `<p class="text-espressoLight">Notes: ${escapeHtml(it.notes)}</p>` : ''}
+                ${it.notes ? `<p class="text-espressoLight italic">Baker Notes: ${escapeHtml(it.notes)}</p>` : ''}
                 ${it.referencePhoto ? `
-                  <div class="pt-2 flex items-center justify-between gap-3 bg-white p-2.5 rounded-xl border border-espresso/10">
+                  <div class="pt-2 mt-1.5 border-t border-espresso/10 flex items-center justify-between gap-2.5">
                     <div class="flex items-center gap-2.5">
-                      <img src="${it.referencePhoto}" alt="Customer Reference Cake" class="w-14 h-14 rounded-lg object-cover border border-espresso/15" />
-                      <span class="text-[11px] font-bold text-terracotta">Reference Design Photo Attached</span>
+                      <img src="${it.referencePhoto}" alt="Customer Reference Cake" class="w-12 h-12 rounded-xl object-cover border border-espresso/15 shrink-0" />
+                      <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-terracotta block">Reference Photo Uploaded</span>
+                        <span class="text-[11px] text-espressoLight block">Customer's sample design</span>
+                      </div>
                     </div>
-                    <button type="button" onclick="openReferencePhotoModal('${escapeHtml(order.orderId)}', ${itemIdx})" class="px-3 py-1.5 rounded-lg bg-espresso hover:bg-terracotta text-cream text-[11px] font-bold transition-colors shrink-0">
-                      View Full Photo
+                    <button type="button" onclick="openReferencePhotoModal('${escapeHtml(order.orderId)}', ${itemIdx})" class="px-3 py-1.5 rounded-xl bg-espresso hover:bg-terracotta text-cream text-[11px] font-bold transition-all shrink-0">
+                      View Photo
                     </button>
                   </div>
                 ` : ''}
@@ -4190,88 +4343,68 @@
           </div>
 
           <div class="pt-2 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[11px] font-bold text-espressoLight">Update Status:</span>
-            <div class="flex flex-wrap gap-1.5">
-              ${['Pending', 'Baking', 'Ready', 'Delivered'].map(st => `
-                <button type="button" onclick="updateOrderStatus('${order.orderId}', '${st}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${order.status === st ? 'bg-espresso text-cream' : 'bg-cream hover:bg-creamDark text-espresso'}">
-                  ${st}
-                </button>
-              `).join('')}
-            </div>
+            <span class="text-[11px] text-espressoLight">${escapeHtml(order.address)}</span>
+            <select onchange="updateOrderStatus('${order.orderId}', this.value)" class="px-3 py-1.5 rounded-xl bg-creamDark border border-espresso/15 text-xs font-bold text-espresso focus:outline-none">
+              <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>Pending</option>
+              <option value="Baking" ${order.status === 'Baking' ? 'selected' : ''}>Baking</option>
+              <option value="Ready" ${order.status === 'Ready' ? 'selected' : ''}>Ready for Pickup</option>
+              <option value="Delivered" ${order.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+            </select>
           </div>
-
-          ${(custWaHref || custMailHref) ? `
-            <div class="pt-2 border-t border-espresso/10 flex flex-wrap items-center gap-2">
-              ${custWaHref ? `<a href="${custWaHref}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-all">WhatsApp Customer</a>` : ''}
-              ${custMailHref ? `<a href="${custMailHref}" class="px-3 py-1.5 rounded-lg bg-creamDark hover:bg-espresso hover:text-cream text-espresso text-[11px] font-bold transition-all">Email Customer</a>` : ''}
-            </div>
-          ` : ''}
         </div>
       `;
       }).join('');
     }
 
     /* -----------------------------------------------------------------------
-       8. UTILITIES & INITIALIZATION
+8. UTILITIES & INITIALIZATION
     ----------------------------------------------------------------------- */
     function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+        .replace(/'/g, '&#39;');
     }
 
-    function getTomorrowDateStr() {
-      const tomorrow = new Date();
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      const yyyy = tomorrow.getFullYear();
-      const mm = String(tomorrow.getMonth() + 1).padStart(2, '0');
-      const dd = String(tomorrow.getDate()).padStart(2, '0');
-      return `${yyyy}-${mm}-${dd}`;
-    }
-
-    let toastTimeoutId = null;
+    let toastTimer = null;
     function showToast(message) {
-      const toastEl = document.getElementById('toastNotification');
+      const toast = document.getElementById('toastNotification');
       const msgEl = document.getElementById('toastMessage');
-      if (!toastEl || !msgEl) return;
+      if (!toast || !msgEl) return;
       msgEl.textContent = message;
-      toastEl.classList.remove('opacity-0', 'pointer-events-none');
-      if (toastTimeoutId) clearTimeout(toastTimeoutId);
-      toastTimeoutId = setTimeout(() => {
-        toastEl.classList.add('opacity-0', 'pointer-events-none');
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
       }, 3200);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      applyOwnerContactSettingsToUI();
-      initPhotoDropZone();
-      initCakeRefDropZone();
-      renderCatalogTabs();
-      renderCatalogProducts();
-      initCakeStudio();
-      renderCartUI();
-
+      // Set default tomorrow date for custom cake pickup/delivery
       const dateInput = document.getElementById('checkoutDateInput');
-      if (dateInput && !dateInput.value) {
-        const minDate = getTomorrowDateStr();
-        dateInput.min = minDate;
-        dateInput.value = minDate;
+      if (dateInput) {
+        const tomorrow = new Date(Date.now() + 86400000);
+        const yyyy = tomorrow.getFullYear();
+        const mm = String(tomorrow.getMonth() + 1).padStart(2, '0');
+        const dd = String(tomorrow.getDate()).padStart(2, '0');
+        dateInput.min = `${yyyy}-${mm}-${dd}`;
+        dateInput.value = `${yyyy}-${mm}-${dd}`;
       }
 
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          closeProductDetailModal();
-          closeOrderConfirmation();
-          closeOwnerLoginModal();
-          closeChangePinModal();
-          closeReferencePhotoModal();
-          toggleCartDrawer(false);
-        }
-      });
+      applyOwnerContactSettingsToUI();
+      initCakeStudio();
+      initCakeRefDropZone();
+      initPhotoDropZone();
+      renderCatalogTabs();
+      renderCatalogProducts();
+      updateCloudSyncBadge();
+      fetchLiveProductsFromRepo();
+      renderCartUI();
+      renderOwnerDashboard();
     });
   </script>
 </body>
