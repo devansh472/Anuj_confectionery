@@ -1,5 +1,19 @@
 [
   {
+    "id": "prod-1797231469051",
+    "category": "Cookies",
+    "title": "kidys- Kaju cookies",
+    "pack": "400g",
+    "price": 135,
+    "dietary": "100% Veg / Eggless",
+    "status": "In Stock",
+    "desc": "Kidys Special Kaju Cookies are 100% vegetarian, eggless cashew biscuits made for tea-time snacking, everyday treats, and gifting",
+    "photoData": "https://res.cloudinary.com/ry1lrhqp/image/upload/v1797231395/fxcokuiuxbuuwqfwoton.jpg",
+    "bgHex": "#F3DFC1",
+    "accentHex": "#C44B2B",
+    "artType": "custom"
+  },
+  {
     "id": "prod-1797087028998",
     "category": "Cookies",
     "title": "kidys- Honey Almond cookies",
