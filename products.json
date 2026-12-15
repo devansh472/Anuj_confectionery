@@ -324,13 +324,13 @@
   {
     "id": "milk-1",
     "category": "Milk",
-    "title": "Amul Taaza Toned Fresh Milk",
-    "pack": "1L Pack",
-    "price": 56,
+    "title": "Amul Gold (Full cream milk )",
+    "pack": "500 ml Pack",
+    "price": 38,
     "dietary": "100% Veg / Eggless",
     "status": "Fresh Batch Today",
     "desc": "Pure, homogenized toned milk stocked fresh every morning for tea, coffee, and daily household needs.",
-    "photoData": "",
+    "photoData": "https://res.cloudinary.com/ry1lrhqp/image/upload/v1797336789/vzax3pkakdpjhn8ppymc.jpg",
     "bgHex": "#E0F2FE",
     "accentHex": "#0369A1",
     "artType": "milk-bottle"
