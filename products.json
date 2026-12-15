@@ -1,5 +1,19 @@
 [
   {
+    "id": "prod-1797336972212",
+    "category": "Milk",
+    "title": "Amul Taaza ( tond milk)",
+    "pack": "500 ml Pack",
+    "price": 31,
+    "dietary": "100% Veg / Eggless",
+    "status": "In Stock",
+    "desc": "AI Overview\n\nAmul Taaza is a pasteurized toned milk from Amul (GCMMF) with roughly 3% fat, commonly used for tea, coffee, cereals, desserts, and everyday drinking",
+    "photoData": "https://res.cloudinary.com/ry1lrhqp/image/upload/v1797336878/fkn180xj11duvwcrjo7m.jpg",
+    "bgHex": "#F3DFC1",
+    "accentHex": "#C44B2B",
+    "artType": "custom"
+  },
+  {
     "id": "prod-1797335433361",
     "category": "Cookies",
     "title": "Haldiram's Aloo Bhujia",
