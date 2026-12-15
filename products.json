@@ -58,13 +58,13 @@
   {
     "id": "cookie-2",
     "category": "Cookies",
-    "title": "Roasted Almond & Choco-Chip Cookies",
-    "pack": "250g Pack",
-    "price": 160,
+    "title": "Haldiram's bhujia",
+    "pack": "200g Pack",
+    "price": 55,
     "dietary": "100% Veg / Eggless",
     "status": "Fresh Batch Today",
-    "desc": "Golden-baked crunchy cookies loaded with dark chocolate chunks and toasted California almond slivers.",
-    "photoData": "",
+    "desc": "Haldiram’s Besan Bhujia is a crispy, savory Indian namkeen crafted from gram flour and aromatic spices for crunchy tea-time snacking.",
+    "photoData": "https://res.cloudinary.com/ry1lrhqp/image/upload/v1797336147/dgptadjrk846muvsseqa.jpg",
     "bgHex": "#EAD5C3",
     "accentHex": "#5A3222",
     "artType": "choco-cookie"
