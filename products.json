@@ -1,5 +1,19 @@
 [
   {
+    "id": "prod-1797335249086",
+    "category": "Cookies",
+    "title": "kidys-coconut cookies",
+    "pack": "400g Pack",
+    "price": 105,
+    "dietary": "100% Veg / Eggless",
+    "status": "In Stock",
+    "desc": "Kidys Coconut Cookies are crisp, tropical coconut-flavored tea-time biscuits baked by Kidys Food Products",
+    "photoData": "https://res.cloudinary.com/ry1lrhqp/image/upload/v1797335138/j3hnyf0njdg25iu4kjry.jpg",
+    "bgHex": "#F3DFC1",
+    "accentHex": "#C44B2B",
+    "artType": "custom"
+  },
+  {
     "id": "prod-1797231469051",
     "category": "Cookies",
     "title": "kidys- Kaju cookies",
