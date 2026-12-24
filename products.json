@@ -1,5 +1,19 @@
 [
   {
+    "id": "prod-1798137647455",
+    "category": "Others",
+    "title": "Maggi",
+    "pack": "280g",
+    "price": 60,
+    "dietary": "100% Veg / Eggless",
+    "status": "In Stock",
+    "desc": "Maggi is a Swiss-originated food brand owned by Nestlé—best known in India for its 2-Minute instant noodles—that also makes seasonings, bouillon cubes, sauces, and cooking mixes.",
+    "photoData": "https://res.cloudinary.com/ry1lrhqp/image/upload/v1798136428/aryjodomup3poalwmzw0.webp",
+    "bgHex": "#F3DFC1",
+    "accentHex": "#C44B2B",
+    "artType": "custom"
+  },
+  {
     "id": "prod-1798136102664",
     "category": "Cookies",
     "title": "Parle-G",
