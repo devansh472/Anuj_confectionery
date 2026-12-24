@@ -1,5 +1,19 @@
 [
   {
+    "id": "prod-1798136102664",
+    "category": "Cookies",
+    "title": "Parle-G",
+    "pack": "x",
+    "price": 5,
+    "dietary": "100% Veg / Eggless",
+    "status": "In Stock",
+    "desc": "Parle-G is India's iconic, budget-friendly glucose tea biscuit made by Parle Products, famous for its mild sweetness, crisp snap, and classic yellow-and-white wrapper.",
+    "photoData": "https://res.cloudinary.com/ry1lrhqp/image/upload/v1798135839/bgig5nww3upluxwensas.avif",
+    "bgHex": "#F3DFC1",
+    "accentHex": "#C44B2B",
+    "artType": "custom"
+  },
+  {
     "id": "prod-1797335433361",
     "category": "Cookies",
     "title": "Haldiram's Aloo Bhujia",
