@@ -1,5 +1,19 @@
 [
   {
+    "id": "prod-1798138161058",
+    "category": "Cookies",
+    "title": "Real juice(all flavour)",
+    "pack": "180ml",
+    "price": 20,
+    "dietary": "100% Veg / Eggless",
+    "status": "In Stock",
+    "desc": "Dabur Réal Fruit Power blends delicious, orchard-fresh fruit goodness into every refreshing sip, delivering vibrant taste and natural energy daily.",
+    "photoData": "https://res.cloudinary.com/ry1lrhqp/image/upload/v1798138012/awqol6ecfkzzpgdo0si1.webp",
+    "bgHex": "#F3DFC1",
+    "accentHex": "#C44B2B",
+    "artType": "custom"
+  },
+  {
     "id": "prod-1798137647455",
     "category": "Others",
     "title": "Maggi",
