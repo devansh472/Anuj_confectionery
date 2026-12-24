@@ -386,7 +386,7 @@
     "dietary": "100% Veg / Eggless",
     "status": "In Stock",
     "desc": "Chilled sterilized milk infused with real saffron strands, crushed almonds, and cardamom.",
-    "photoData": "",
+    "photoData": "https://res.cloudinary.com/ry1lrhqp/image/upload/v1798138937/aqwhlmkyvk7gwf3xuxt9.jpg",
     "bgHex": "#FEF3C7",
     "accentHex": "#B45309",
     "artType": "milk-bottle"
