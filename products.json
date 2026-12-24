@@ -1,7 +1,7 @@
 [
   {
     "id": "prod-1798138161058",
-    "category": "Cookies",
+    "category": "Juice",
     "title": "Real juice(all flavour)",
     "pack": "180ml",
     "price": 20,
@@ -212,13 +212,13 @@
   {
     "id": "choc-1",
     "category": "Chocolates",
-    "title": "Kinder Joy Surprise Egg – Blue & Pink Editions",
-    "pack": "20g Single Egg",
-    "price": 45,
+    "title": "Kinder Joy – Blue & Pink Editions",
+    "pack": "20g",
+    "price": 50,
     "dietary": "100% Veg / Eggless",
     "status": "In Stock",
     "desc": "Iconic dual-half treat with creamy milk-cocoa layers, two crispy wafer balls, and an exciting surprise toy inside.",
-    "photoData": "",
+    "photoData": "https://res.cloudinary.com/ry1lrhqp/image/upload/v1798138456/o1cqozpf9cexljki7ch2.jpg",
     "bgHex": "#FCE3E8",
     "accentHex": "#E11D48",
     "artType": "kinder-joy"
